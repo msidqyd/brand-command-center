@@ -1,0 +1,11 @@
+fixture,price,original_price,sold_text,rating,rating_count_text
+product_01.html,90312,142000,70+,5,7
+product_02.html,102012,186000,100+,5,19
+product_03.html,83000,171500,10 rb+,4.9,835
+product_04.html,212000,373500,3 rb+,4.9,383
+product_05.html,37953,85000,100 rb+,4.9,45rb
+product_06.html,62500,125000,250+,5,98
+product_07.html,55000,136000,500 rb+,4.9,"96,9rb"
+product_08.html,61000,166000,500 rb+,4.9,"96,9rb"
+product_09.html,115000,230000,10 rb+,4.9,2.647
+product_10.html,115000,230000,100 rb+,4.9,"14,5rb"

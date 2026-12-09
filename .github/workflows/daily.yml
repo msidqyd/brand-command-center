@@ -1,0 +1,66 @@
+# Daily pipeline (Milestone 1): scrape Tokopedia -> parse -> generate DemoSkin sales -> load bronze.
+# Schedule: 18:00 UTC = 01:00 WIB. Also runnable by hand from the Actions tab.
+# Secrets needed (repo Settings -> Secrets and variables -> Actions):
+#   GCP_SA_KEY      the full JSON of the BigQuery service-account key
+#   GCP_PROJECT_ID  the Google Cloud project id
+name: daily
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      BQ_LOCATION: asia-southeast2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      # --with-deps installs the Linux libraries a headed browser needs, including xvfb
+      - run: python -m playwright install --with-deps chromium
+
+      # Tokopedia refuses headless browsers, so the scrapers open a normal browser window
+      # inside a virtual screen (xvfb). No stealth or anti-bot tricks.
+      - name: Scrape product pages
+        id: products
+        continue-on-error: true
+        run: xvfb-run -a --server-args="-screen 0 1366x850x24" python -m scraper.products
+      - name: Scrape search rankings
+        id: search
+        continue-on-error: true
+        run: xvfb-run -a --server-args="-screen 0 1366x850x24" python -m scraper.search_rank
+      - name: Parse reviews from saved product pages
+        run: python -m scraper.reviews
+      - name: Generate DemoSkin own sales for today
+        run: python scripts/gen_own_sales.py
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - name: Load bronze (replaces today's partition, safe to re-run)
+        run: python -m loader.bq_load
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bronze-${{ github.run_id }}
+          path: data/bronze/
+          retention-days: 7
+      - name: Fail the run if a scraper failed
+        if: steps.products.outcome != 'success' || steps.search.outcome != 'success'
+        run: |
+          echo "products: ${{ steps.products.outcome }}, search: ${{ steps.search.outcome }}"
+          exit 1
