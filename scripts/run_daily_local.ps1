@@ -1,18 +1,14 @@
-# Fallback daily run on this Windows PC (use only if GitHub Actions cannot load Tokopedia).
-# Same steps as .github/workflows/daily.yml. A Chromium window opens for a few minutes; don't click in it.
-# Schedule with Task Scheduler at 01:00, action: powershell.exe -ExecutionPolicy Bypass -File <this file>
-$ErrorActionPreference = "Continue"
+# Daily run on this Windows PC, started by Task Scheduler at 01:00 WIB.
+# Why locally: Tokopedia refuses GitHub's data-centre addresses (see README).
+# A Chromium window opens for ~5 minutes; don't click in it.
+# Logs: data\logs\daily_<time>.log (readable log) and .err (raw console output, for crashes).
 $repo = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $env:USERPROFILE "venvs\bcc\Scripts\python.exe"
 $logDir = Join-Path $repo "data\logs"
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $log = Join-Path $logDir ("daily_{0:yyyyMMdd_HHmm}.log" -f (Get-Date))
 Set-Location $repo
-$failed = $false
-foreach ($step in @("-m scraper.products", "-m scraper.search_rank", "-m scraper.reviews",
-                    "scripts\gen_own_sales.py", "-m loader.bq_load")) {
-    "=== python $step" | Out-File -Append -Encoding utf8 $log
-    & $py $step.Split(" ") *>> $log
-    if ($LASTEXITCODE -ne 0) { $failed = $true; "step failed: $step" | Out-File -Append -Encoding utf8 $log }
-}
-if ($failed) { exit 1 }
+$env:PYTHONWARNINGS = "ignore::FutureWarning"   # hide "Python 3.9 is old" notices from Google libraries
+$proc = Start-Process -FilePath $py -ArgumentList @("scripts\run_daily.py", "--log-file", "`"$log`"") `
+    -WorkingDirectory $repo -RedirectStandardError "$log.err" -NoNewWindow -Wait -PassThru
+exit $proc.ExitCode

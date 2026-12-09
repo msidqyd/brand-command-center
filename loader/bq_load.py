@@ -70,6 +70,16 @@ SCHEMAS: dict[str, list[tuple[str, str]]] = {
         ("shipping_fee", "INT64"), ("payment_method", "STRING"), ("courier", "STRING"),
         ("shipping_province", "STRING"), ("brand", "STRING"), ("is_synthetic", "BOOL"),
     ],
+    # One row per daily run (written by scripts/run_daily.py). Used later for freshness checks.
+    "pipeline_runs": [
+        ("scrape_date", "DATE"), ("run_id", "STRING"), ("run_started_at", "TIMESTAMP"),
+        ("run_finished_at", "TIMESTAMP"), ("duration_s", "FLOAT64"), ("machine", "STRING"),
+        ("pages_attempted", "INT64"), ("pages_ok", "INT64"), ("pages_refused", "INT64"),
+        ("pages_error", "INT64"), ("products_attempted", "INT64"), ("products_ok", "INT64"),
+        ("search_terms_attempted", "INT64"), ("search_terms_ok", "INT64"),
+        ("review_rows", "INT64"), ("own_sales_rows", "INT64"), ("status", "STRING"),
+        ("failed_steps", "STRING"),
+    ],
 }
 
 
