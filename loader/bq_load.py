@@ -163,7 +163,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         if not project:
             log.error("GCP_PROJECT_ID is not set (see .env.example)")
             return 2
-        loader = BigQueryLoader(project, os.environ.get("BQ_LOCATION", "asia-southeast2"))
+        loader = BigQueryLoader(project, os.environ.get("BQ_LOCATION", "US"))
         loader.ensure_dataset()
 
     total = 0

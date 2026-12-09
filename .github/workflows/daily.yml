@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 60
     env:
       GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-      BQ_LOCATION: asia-southeast2
+      BQ_LOCATION: US              # the bronze dataset already exists in US
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
