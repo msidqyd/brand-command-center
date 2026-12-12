@@ -3,7 +3,7 @@
 A small skincare brand cannot watch its competitors' prices, promos and search rankings on
 Tokopedia every day by hand, so this system does it automatically and says when to act.
 
-**Live dashboard:** TODO-DASHBOARD-URL
+**Live dashboard:** [Looker Studio report](https://datastudio.google.com/reporting/f04ba61e-151f-4c94-8bbd-523d50bda33d) (public, view only)
 
 ## What it does
 - Reads 10 public competitor product pages and 5 search-result pages on Tokopedia once a day.
