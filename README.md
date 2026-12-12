@@ -55,7 +55,7 @@ alone (no dbt) as a fallback. The steps can also be run one by one:
 GitHub Actions (`.github/workflows/daily.yml`) runs only the tests, on every push. They use saved
 pages in `tests/fixtures/` and never touch live sites. It also runs `dbt parse`.
 
-Targets (products, competitor labels A–E, search terms) live in `config/targets.yaml`.
+Targets (products, competitor labels A–E, search terms) live in `config/targets.local.yaml` (git-ignored; copy `config/targets.example.yaml`).
 Tokopedia refuses headless browsers, so the scrapers open a normal browser window.
 No logins, cookies, CAPTCHA solving or anything that hides automation.
 
@@ -224,7 +224,7 @@ Re-check a saved day by hand: `python -m quality.validate --date 2026-12-12` (re
 - `est_unit_share_pct` (mart.brand_share_est): each brand's share of the summed 7-day units across
   Competitor A–E (`est_units_7d`) and DemoSkin (real units from its own synthetic orders, last
   7 days). Two listings that share one counter (same brand, same sold count and rating count on
-  the same day, e.g. the two Originote variants) are counted once. Empty until competitors
+  the same day, e.g. two variants of one Competitor D listing) are counted once. Empty until competitors
   have a 7-day baseline.
 - `est_search_share_pct`: a competitor's listings on the first results page of all tracked search
   terms, divided by all listings on those pages. Ads excluded. DemoSkin has none (fictional brand).

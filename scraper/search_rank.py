@@ -1,6 +1,6 @@
 """Where do our 5 competitors appear in Tokopedia search results for each tracked term?
 
-For each search term (config/targets.yaml, max 10) we load the first results page once,
+For each search term (config/targets.local.yaml, max 10) we load the first results page once,
 scroll once so more cards render, and record every product card in order: position,
 title, shop, price, rating, sold, plus which competitor (if any) it belongs to.
 

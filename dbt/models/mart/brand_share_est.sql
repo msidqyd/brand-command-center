@@ -14,7 +14,7 @@ labels as (
     select '{{ var("own_brand") }}', true
 ),
 
--- Two listings can be variants of one product and share one counter (see targets.yaml):
+-- Two listings can be variants of one product and share one counter (see config/targets.example.yaml):
 -- count each (label, day, sold_total, rating_count) combination once.
 competitor_units as (
     select scrape_date, competitor_label as brand_label, sum(est_units_7d) as est_units_7d

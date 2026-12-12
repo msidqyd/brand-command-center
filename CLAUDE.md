@@ -35,7 +35,7 @@ brand-command-center/
   CLAUDE.md
   README.md
   .env.example
-  config/targets.yaml        # product URLs, competitor labels, search terms
+  config/targets.example.yaml # labels A–E + placeholder URLs; real copy: targets.local.yaml (git-ignored)
   spike/test_platform.py
   scraper/products.py
   scraper/search_rank.py
@@ -162,7 +162,7 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
   - No JSON-LD on Tokopedia pages: fields come from labelled text ("harga sebelum diskon", "Terjual",
     "bintang", "/ 5", "(N rating)"). Sold/review counts use "10 rb+", "96,9rb", "2.647" formats and need
     a number parser in Milestone 1.
-  - Two Originote links are variants of one listing and share the same sold/review numbers.
+  - Two Competitor D links are variants of one listing and share the same sold/review numbers.
 - 2026-12-03 — Earlier spike rounds. **Neither Shopee nor TikTok Shop passed.**
   - Rule: price + sold + rating found on ≥8 of 10 pages, ≤2 blocked.
   - Shopee (10 pages): 0/10 for every field. 4 login walls ("Masuk Diperlukan"), 3 pages closed by the
@@ -172,7 +172,7 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
     Shopee 10/10 redirected to `shopee.co.id/verify/traffic/error?is_logged_in=false&type=4` (bot-traffic
     login wall); TikTok 3/3 slider CAPTCHA. Language choice was not the cause. Stopped here: the only ways
     past are logging in or evading anti-bot checks, both forbidden by the scraping rules.
-  - Brands used: Somethinc, Avoskin, Azarine, The Originote, Npure (links in `spike/urls.txt`).
+  - Brands used: 5 Indonesian skincare brands, shown as Competitor A–E (real names and links only in the git-ignored `config/targets.local.yaml` and `spike/urls.txt`).
   - Result: both rejected; Tokopedia tested instead (above).
 - Env: venv at `%USERPROFILE%\venvs\bcc`, Python 3.11 (installed with `uv`, 2026-12-09). The old Python 3.9
   venv is kept as `%USERPROFILE%\venvs\bcc-py39`. Dagster 1.13, dbt-core 1.12, dbt-bigquery 1.12.

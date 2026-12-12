@@ -27,7 +27,7 @@ OUT = ROOT / "data" / "probe"
 def main() -> int:
     setup_logging()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--index", type=int, default=0, help="which product in config/targets.yaml")
+    ap.add_argument("--index", type=int, default=0, help="which product in config/targets.local.yaml")
     ap.add_argument("--search", help="also load this search term's results page")
     opts = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
