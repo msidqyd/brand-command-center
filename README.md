@@ -15,13 +15,17 @@ Tokopedia every day by hand, so this system does it automatically and says when 
   tested and then waits for a human to approve it.
 
 ## Screenshots
-_Screenshot coming: `docs/img/dashboard-summary.png` (dashboard summary page)_
+![Dashboard summary page](docs/img/dashboard-summary.png)
 
-_Screenshot coming: `docs/img/dashboard-price.png` (price and promo page)_
+![Dashboard price and promo page](docs/img/dashboard-price.png)
 
-_Screenshot coming: `docs/img/alert-email.png` (daily alert email)_
+Daily alert email:
 
-_Screenshot coming: `docs/img/repair-approval-email.png` (selector-repair approval email)_
+![Daily alert email](docs/img/alert-email.png)
+
+Selector-repair approval email:
+
+![Selector-repair approval email](docs/img/repair-approval-email.png)
 
 ## Architecture
 ```mermaid
