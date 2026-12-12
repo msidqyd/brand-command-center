@@ -6,7 +6,7 @@ step functions below and then runs dbt. This script stays as a plain fallback wi
     python scripts/run_daily.py              # scrape + load, no dbt
     python scripts/run_daily.py --no-load    # everything except BigQuery (for testing)
 
-Why this runs on the home PC and not on GitHub: see README "Why scraping runs locally".
+Why this runs on the home PC and not on GitHub: see docs/BUILD_LOG.md "Why scraping runs locally".
 
 One browser window is opened and shared by the product and search scrapers. Each step is
 isolated: if one fails, the others still run and the failure is recorded. At the end one row

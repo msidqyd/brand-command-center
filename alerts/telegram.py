@@ -5,7 +5,7 @@
     python -m alerts.telegram --get-chat-id   # first-time setup: find your TELEGRAM_CHAT_ID
     python -m alerts.telegram --test          # send a test message
 
-Needs in .env: GMAIL_ADDRESS + GMAIL_APP_PASSWORD (README "Gmail setup"), or
+Needs in .env: GMAIL_ADDRESS + GMAIL_APP_PASSWORD (docs/SETUP.md "Gmail setup"), or
 TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID. Gmail wins if both are set.
 Without them, alerts are still saved and are sent on the first run after you add them
 (only those from the last 3 days, so setup never floods you with old news).

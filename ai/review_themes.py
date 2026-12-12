@@ -154,7 +154,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     opts = ap.parse_args(argv)
     key = os.environ.get("GEMINI_API_KEY")
     if not opts.dry_run and not key:
-        log.error("GEMINI_API_KEY not set in .env (see README \"Gemini key\")")
+        log.error("GEMINI_API_KEY not set in .env (see docs/SETUP.md \"Gemini key\")")
         return 2
     warehouse = Warehouse()
     if opts.dry_run:
