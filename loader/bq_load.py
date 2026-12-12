@@ -134,22 +134,34 @@ class BigQueryLoader:
         return job.output_rows or 0
 
 
+def load_table(table: str, day: date, loader: Optional[BigQueryLoader]) -> Optional[int]:
+    """Check and load one bronze file. Returns rows loaded, or None if there was nothing to load
+    (file missing or empty: the BigQuery partition is then left unchanged). loader=None = dry run."""
+    path = DATA_DIR / day.isoformat() / f"{table}.jsonl"
+    if not path.exists():
+        log.warning("%s %s: no local file, partition left unchanged", day, table)
+        return None
+    rows = read_jsonl(path)
+    check_rows(table, rows, day)
+    if not rows:
+        log.warning("%s %s: file is empty, partition left unchanged", day, table)
+        return None
+    if loader is None:
+        log.info("[dry run] %s %s: %d rows OK", day, table, len(rows))
+        return len(rows)
+    loader.ensure_table(table)
+    n = loader.replace_partition(table, path, day)
+    log.info("%s %s: partition replaced with %d rows", day, table, n)
+    return n
+
+
 def load_day(day: date, loader: Optional[BigQueryLoader]) -> dict[str, int]:
     """Check and load every bronze file of one day. loader=None means dry run."""
     loaded: dict[str, int] = {}
-    for table, path in local_files(day).items():
-        rows = read_jsonl(path)
-        check_rows(table, rows, day)
-        if not rows:
-            log.warning("%s %s: file is empty, partition left unchanged", day, table)
-            continue
-        if loader is None:
-            loaded[table] = len(rows)
-            log.info("[dry run] %s %s: %d rows OK", day, table, len(rows))
-            continue
-        loader.ensure_table(table)
-        loaded[table] = loader.replace_partition(table, path, day)
-        log.info("%s %s: partition replaced with %d rows", day, table, loaded[table])
+    for table in local_files(day):
+        n = load_table(table, day, loader)
+        if n is not None:
+            loaded[table] = n
     return loaded
 
 

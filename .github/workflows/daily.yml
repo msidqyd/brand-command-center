@@ -1,7 +1,7 @@
 # GitHub Actions runs NO scraping: Tokopedia refuses GitHub's data-centre addresses, so the daily
 # scrape + load runs on the home PC (scripts/run_daily_local.ps1, Task Scheduler 01:00 WIB).
 # Here we only run the tests, which use saved pages in tests/fixtures (never live sites).
-# Later milestones add dbt and alerts to this workflow (they need the GCP_* secrets).
+# dbt is only parsed here (checks the SQL/YAML compiles), no BigQuery connection, no secrets.
 name: tests
 
 on:
@@ -20,4 +20,5 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - run: dbt parse --project-dir dbt --profiles-dir dbt
       - run: python -m pytest -q

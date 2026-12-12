@@ -1,0 +1,38 @@
+{
+  "price_watch": [
+    {"scrape_date": "2026-12-14", "prev_scrape_date": "2026-12-13", "competitor_label": "Competitor C", "product_id": "c2", "product_alias": "Competitor C · P2", "price": 62500, "prev_price": 75000, "original_price": 125000, "price_change_pct": -16.7, "new_promo_flag": false},
+    {"scrape_date": "2026-12-14", "prev_scrape_date": "2026-12-13", "competitor_label": "Competitor A", "product_id": "a1", "product_alias": "Competitor A · P1", "price": 126000, "prev_price": 131000, "original_price": 150000, "price_change_pct": -3.8, "new_promo_flag": true},
+    {"scrape_date": "2026-12-14", "prev_scrape_date": null, "competitor_label": "Competitor E", "product_id": "e1", "product_alias": "Competitor E · P1", "price": 115000, "prev_price": null, "original_price": null, "price_change_pct": null, "new_promo_flag": false}
+  ],
+  "search_rank": [
+    {"scrape_date": "2026-12-13", "search_term": "serum", "competitor_label": "Competitor A", "best_position": 12, "results_on_page": 90},
+    {"scrape_date": "2026-12-14", "search_term": "serum", "competitor_label": "Competitor A", "best_position": 8, "results_on_page": 90},
+    {"scrape_date": "2026-12-13", "search_term": "serum", "competitor_label": "Competitor B", "best_position": 43, "results_on_page": 90},
+    {"scrape_date": "2026-12-14", "search_term": "serum", "competitor_label": "Competitor B", "best_position": 4, "results_on_page": 90},
+    {"scrape_date": "2026-12-13", "search_term": "serum", "competitor_label": "Competitor D", "best_position": 3, "results_on_page": 90},
+    {"scrape_date": "2026-12-14", "search_term": "serum", "competitor_label": "Competitor E", "best_position": 37, "results_on_page": 90},
+    {"scrape_date": "2026-12-13", "search_term": "sunscreen", "competitor_label": "Competitor C", "best_position": 2, "results_on_page": 90}
+  ],
+  "week_prices": [
+    {"scrape_date": "2026-12-10", "product_alias": "Competitor C · P2", "price": 75000, "promo_flag": true, "discount_pct": 40},
+    {"scrape_date": "2026-12-14", "product_alias": "Competitor C · P2", "price": 62500, "promo_flag": true, "discount_pct": 50},
+    {"scrape_date": "2026-12-10", "product_alias": "Competitor A · P1", "price": 131000, "promo_flag": false, "discount_pct": null},
+    {"scrape_date": "2026-12-14", "product_alias": "Competitor A · P1", "price": 131000, "promo_flag": false, "discount_pct": null}
+  ],
+  "share": [
+    {"brand_label": "Competitor B", "is_own_brand": false, "est_units_7d": 600, "est_unit_share_pct": 60.0, "est_search_share_pct": 4.2},
+    {"brand_label": "Competitor D", "is_own_brand": false, "est_units_7d": 360, "est_unit_share_pct": 36.0, "est_search_share_pct": 9.1},
+    {"brand_label": "DemoSkin", "is_own_brand": true, "est_units_7d": 40, "est_unit_share_pct": 4.0, "est_search_share_pct": null}
+  ],
+  "reviews": [
+    {"competitor_label": "Competitor A", "stars": 5, "review_text": "Somethinc serumnya enak, WA 081234567890 @seller_x"},
+    {"competitor_label": "Competitor A", "stars": 2, "review_text": "Botolnya bocor saat dikirim"},
+    {"competitor_label": "Competitor C", "stars": 4, "review_text": "Teksturnya ringan"}
+  ],
+  "gemini_themes": [
+    {"theme": "Packaging leaks in delivery", "sentiment": "complaint", "mentions": 7},
+    {"theme": "Somethinc feels light", "sentiment": "praise", "mentions": 1},
+    {"theme": "Light texture", "sentiment": "praise", "mentions": 1},
+    {"theme": "bad row", "sentiment": "neutral", "mentions": 1}
+  ]
+}

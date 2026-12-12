@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw rows loaded by loader/bq_load.py, one partition per scrape_date (Jakarta day).
+    database: "{{ env_var('GCP_PROJECT_ID', 'ci-placeholder-project') }}"
+    schema: bronze
+    tables:
+      - name: raw_product_snapshots
+        description: One row per product page per run (status ok / NO_PRICE / ERROR / BLOCKED).
+        # Freshness = "when did we last get a good product page?" Checked after every daily run.
+        config:
+          loaded_at_field: scraped_at
+          freshness:
+            warn_after: {count: 25, period: hour}
+            error_after: {count: 26, period: hour}
+            filter: "status = 'ok'"
+      - name: raw_search_results
+        description: One row per search-result card (first page) per search term per run.
+      - name: raw_reviews
+        description: Reviews parsed from the saved product pages; the same review repeats daily.
+      - name: raw_own_sales
+        description: Synthetic DemoSkin seller-center order lines (is_synthetic = true).
+      - name: pipeline_runs
+        description: One row per daily run (pages attempted / ok / refused / error).
+        config:
+          loaded_at_field: run_finished_at
+          freshness:
+            error_after: {count: 26, period: hour}

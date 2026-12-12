@@ -1,0 +1,17 @@
+# Connection settings. No secrets here: values come from environment variables (.env).
+# GOOGLE_APPLICATION_CREDENTIALS = path to the service-account key file (kept outside the repo).
+# The defaults let `dbt parse` run in CI without any credentials (parse never connects).
+brand_command_center:
+  target: prod
+  outputs:
+    prod:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS', 'missing-key.json') }}"
+      project: "{{ env_var('GCP_PROJECT_ID', 'ci-placeholder-project') }}"
+      dataset: silver          # fallback dataset; models set their own (silver / mart)
+      location: "{{ env_var('BQ_LOCATION', 'US') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      priority: interactive

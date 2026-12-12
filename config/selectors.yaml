@@ -1,0 +1,50 @@
+# Where the parsers find each value on a Tokopedia page (Milestone 4: selectors live here, not in code).
+#
+# product.fields.<field>.css   CSS selectors, tried in order; the first one that finds an element wins.
+#                              Supported syntax: see scraper/css.py (tag, #id, .class, [attr="v"], ^= $= *=,
+#                              descendant "a b", child "a > b", :not(...)).
+# product.fields.<field>.parse How the element's text becomes a value: text | price | count | rating | percent.
+# product.text_patterns        Fallback regular expressions on the page text (labelled text from the
+#                              Milestone 0 spike). Used only when a CSS selector finds nothing.
+# search                       Search-results page: the results area and what counts as one product card.
+#
+# The auto-repair AI may propose new product.fields.<field>.css lists ONLY. Its proposals go to
+# config/selectors.pending.yaml; a person promotes them here with:  python -m repair.approve
+# Everything else in this file is edited by hand.
+version: 1
+product:
+  required: [product_name, price, sold_total, rating]
+  fields:
+    product_name:
+      css: ['[data-testid="lblPDPDetailProductName"]']
+      parse: text
+    price:
+      css: ['[data-testid="lblPDPDetailProductPrice"]', '[data-testid="lblPDPProductPriceNew"]']
+      parse: price
+    original_price:
+      css: ['[data-testid="lblPDPDetailOriginalPrice"]']
+      parse: price
+    discount_pct:
+      css: ['[data-testid="lblPDPDetailDiscountPercentage"]']
+      parse: percent
+    sold_total:
+      css: ['[data-testid="lblPDPDetailProductSoldCounter"]']
+      parse: count
+    rating:
+      css: ['[data-testid="lblPDPDetailProductRatingNumber"]']
+      parse: rating
+    rating_count:
+      css: ['[data-testid="lblPDPDetailProductRatingCounter"]']
+      parse: count
+    stock:
+      css: ['[data-testid="stock-label"] b', '[data-testid="stock-label"]']
+      parse: count
+    shop_name:
+      css: ['[data-testid="llbPDPFooterShopName"]']
+      parse: text
+  text_patterns: {price: 'Rp\s?[\d.]{4,}', original_price: 'sebelum diskon\s*(Rp\s?[\d.]{4,})', sold_total: 'terjual\s+([\d.,]+\s*(?:rb|jt)?\+?)', rating: 'bintang\s+([0-5](?:[.,]\d)?)\b|\b([0-5][.,]\d)\s*/\s*5',
+    rating_count: '\(([\d.,]+\s*(?:rb|jt)?)\s*rating\)', review_summary: '([\d.]+)\s*rating\s*\W*\s*([\d.]+)\s*ulasan'}
+search:
+  results_area: ['[data-testid="divSRPContentProducts"]']
+  card: a[href*="tokopedia.com/"]:not([href*="/search"])
+  text_patterns: {percent: '^\d{1,3}%$', price: '^Rp\s?[\d.]+$', rating: '^[0-5][.,]\d$', sold: terjual}

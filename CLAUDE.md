@@ -103,6 +103,55 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
 - Small functions, type hints, logging (no print) in pipeline code.
 
 ## Decisions and status
+- 2026-12-12 — **Milestone 4 built: selectors in `config/selectors.yaml`, `quality/validate.py`,
+  `repair/` (classify, ai_client, repair, approve), `run.py`. User confirmed the approval email
+  arrived (12 Dec): Milestone 4 done. User approved the fix 14:42 WIB (`python -m repair.approve`);
+  163 tests pass. Left: commit.**
+  - Selectors are CSS (own small engine `scraper/css.py`, standard library) plus the spike's text
+    patterns as fallback. A CSS miss rescued by the fallback counts as "layout changed" → repair.
+  - `run.py` runs the SAME Dagster job `daily_run` in-process (no second pipeline); validate + repair
+    is the asset `quality/product_snapshots` between `local/` and `bronze/raw_product_snapshots`, so
+    the scheduled `.ps1` path got it too without being replaced. It never fails the run.
+  - Blocked page anywhere → email, no AI, no repair that day. A single ±50% price jump with healthy
+    selectors = "suspect value": loaded and mentioned, not repaired (12 Dec Competitor C +52% is real).
+  - Known-good pages: `repair/known_good.json` (fixtures product_01/03/05/07/09). Accepted fixes put
+    the new selector first and keep the old one as fallback. State/logs in `data/repair/`.
+  - Demo, 12 Dec, saved pages only (`python run.py --no-scrape --date 2026-12-12`): price selector
+    broken on purpose → Gemini (1 call, 29.6k tokens) fixed it → checks passed → day re-loaded (identical
+    values) → `dbt build` 57/57 → approval email arrived (Gmail, 14:29 WIB). After approval, price
+    keeps the demo's broken `lblPDPProductPriceNew` as a harmless 2nd fallback (may be deleted). Not committed.
+- 2026-12-12 — No data for 2026-12-11: the laptop was shut down (not asleep) from 10 Dec 22:54 to
+  12 Dec 03:46, and Task Scheduler cannot wake a shut-down PC. Use Sleep overnight, on AC power.
+  The catch-up run at 03:50 loaded everything but was marked failed: `dbt source freshness` ran
+  inside `dbt_models`, before `bronze/pipeline_runs` was loaded (no dbt model reads it), so it
+  measured the 10 Dec run. Fixed: freshness is now its own asset `checks/source_freshness` that
+  depends on the bronze loads (test `test_freshness_waits_for_todays_bronze_load`). Not committed.
+  Data Studio report: English, 2 pages, owner credentials, link shared publicly by the user.
+- 2026-12-10 — **Milestone 3 built: `alerts/`, `ai/review_themes.py`, weekly script, README diagram.**
+  - `mart.alerts` and `mart.review_themes` are written by Python, not dbt. Master history is local
+    (`data/alerts`, `data/ai`); the whole BigQuery table is replaced by a load job each run.
+  - Dagster asset `mart/alerts` is the last step of `daily_run`; `run_daily_local.ps1` runs it again after
+    the job so a failed job is still reported. Weekly: `scripts/register_weekly_task.ps1` (not yet run).
+  - Telegram and Gemini called with the standard library (no new dependency). Gemini model
+    `gemini-3.5-flash-lite`. `dbt build` and 104 tests passed.
+  - 2026-12-10: user chose **Gmail** instead of Telegram (Telegram asked for payment at sign-up).
+    `alerts/mail.py` (SMTP, standard library); Telegram stays as an unused alternative. Done when the
+    price-drop alert arrives by email. Milestone 4 approval messages go the same way.
+  - 2026-12-10: first real send by Gmail (10 alerts, incl. a -16.7% price drop) and first Gemini run
+    (5 calls, 0 failed) worked. **User confirmed the email arrived: Milestone 3 done.**
+    Weekly task "BrandCommandCenter Weekly" registered (first run 2026-12-14 08:00); nothing committed.
+- 2026-12-09 — **Milestone 2 built: dbt Core (`dbt/`) + Dagster open source (`orchestration/`).**
+  - Dagster job `daily_run`: scrape (one shared headed browser) → local JSONL → bronze load → `dbt build`
+    → `dbt source freshness`. Runs in one process. No Dagster+ / cloud, no Dagster daemon or schedule.
+  - Trigger: Windows Task Scheduler task "BrandCommandCenter Daily", 01:00 WIB, runs
+    `scripts/run_daily_local.ps1` (`dagster job execute`). Wakes the PC only on AC power; runs late if missed.
+    `DAGSTER_HOME` = `%USERPROFILE%\dagster_home\bcc` (outside OneDrive); UI: `scripts/dagster_ui.ps1`.
+  - All dbt models are full-rebuild tables (no MERGE/DELETE) for the BigQuery sandbox. Mart = labels A–E,
+    `product_id` hash and `product_alias` only; dbt test `assert_mart_has_no_brand_names` enforces it.
+  - First `dbt build` in BigQuery passed: 9 tables, 49 tests. `scripts/run_daily.py` kept as a no-dbt fallback.
+  - Done when: one scheduled run of `daily_run` scrapes, loads and builds (first one: 2026-12-10 01:00).
+- 2026-12-09 — Milestone 1: scraping runs on the home PC (Tokopedia refuses GitHub's data-centre IPs);
+  GitHub Actions runs tests + `dbt parse` only. BigQuery project `citric-bee-460614-c9`, location US, sandbox.
 - 2026-12-03 — **Platform chosen: Tokopedia. Milestone 0 done.**
   - Tokopedia (10 pages, visible browser): price 10/10, original price 10/10, sold 10/10, rating 10/10,
     review count 10/10, blocked 0/10. No login needed; values checked against the page screenshots.
@@ -125,5 +174,5 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
     past are logging in or evading anti-bot checks, both forbidden by the scraping rules.
   - Brands used: Somethinc, Avoskin, Azarine, The Originote, Npure (links in `spike/urls.txt`).
   - Result: both rejected; Tokopedia tested instead (above).
-- Env: venv at `%USERPROFILE%\venvs\bcc`, currently Python 3.9 (only version installed). Install Python 3.11
-  before Milestone 1.
+- Env: venv at `%USERPROFILE%\venvs\bcc`, Python 3.11 (installed with `uv`, 2026-12-09). The old Python 3.9
+  venv is kept as `%USERPROFILE%\venvs\bcc-py39`. Dagster 1.13, dbt-core 1.12, dbt-bigquery 1.12.

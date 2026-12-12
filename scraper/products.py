@@ -1,11 +1,13 @@
 """Daily product snapshots: price, original price, sold count, rating, rating/review counts, stock.
 
 How fields are found (Tokopedia has no JSON-LD structured data):
-1. First choice: elements Tokopedia labels with a `data-testid`, e.g.
-   data-testid="lblPDPDetailProductPrice" -> "Rp83.000".
-2. Fallback: the labelled-text patterns proven in the Milestone 0 spike
+1. First choice: the CSS selectors in config/selectors.yaml (today: elements Tokopedia labels with a
+   `data-testid`, e.g. data-testid="lblPDPDetailProductPrice" -> "Rp83.000").
+2. Fallback: the labelled-text patterns proven in the Milestone 0 spike, also in selectors.yaml
    ("harga sebelum diskon Rp…", "Terjual 10 rb+", "bintang 4.9", "(835 rating)").
-`parse_method` records which one was used, so a layout change shows up in the data.
+`parse_method` records which one found the price ("testid" = a CSS selector, "text" = fallback), and
+`field_methods` (not stored in bronze) says the same per field, so quality/validate.py can see a
+selector that stopped working even when the fallback still found a value.
 
 Run:  python -m scraper.products            (writes data/bronze/<date>/raw_product_snapshots.jsonl)
 """
@@ -20,82 +22,80 @@ from typing import Any, Optional
 
 from scraper.common import (PLATFORM, BlockedError, BrowserSession, PageResult, bronze_path, load_targets,
                             setup_logging, today_wib, utc_now, write_jsonl)
+from scraper.css import first_match
 from scraper.html_tree import Node, parse_html
 from scraper.numbers import parse_count, parse_percent, parse_price, parse_rating
+from scraper.selectors import load_selectors
 
 log = logging.getLogger(__name__)
-PARSER_VERSION = "products-v1"
+PARSER_VERSION = "products-v2"
+PRICE_FLOOR, PRICE_CEILING = 1_000, 50_000_000     # text fallback ignores amounts outside this
 
-# Spike fallbacks (see spike/test_platform.py)
-_ORIG_LABEL_RE = re.compile(r"sebelum diskon\s*(Rp\s?[\d.]{4,})", re.I)
-_SOLD_LABEL_RE = re.compile(r"terjual\s+([\d.,]+\s*(?:rb|jt)?\+?)", re.I)
-_RATING_LABEL_RE = re.compile(r"bintang\s+([0-5](?:[.,]\d)?)\b|\b([0-5][.,]\d)\s*/\s*5", re.I)
-_RATING_COUNT_RE = re.compile(r"\(([\d.,]+\s*(?:rb|jt)?)\s*rating\)", re.I)
-# Review summary block: "45079 rating • 3929 ulasan" (exact numbers, better than "(45rb rating)")
-_SUMMARY_RE = re.compile(r"([\d.]+)\s*rating\s*\W*\s*([\d.]+)\s*ulasan", re.I)
+_PARSERS = {"text": lambda t: t or None, "price": parse_price, "count": parse_count,
+            "rating": parse_rating, "percent": parse_percent}
 
 
 def _first(*values: Optional[Any]) -> Optional[Any]:
     return next((v for v in values if v is not None), None)
 
 
-def parse_product(html: str) -> dict[str, Any]:
-    """Read product fields from one saved product page. Missing fields are None."""
+def parse_product(html: str, selectors: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """Read product fields from one saved product page. Missing fields are None.
+
+    `selectors` defaults to config/selectors.yaml; the repair step passes a candidate fix here.
+    """
+    cfg = selectors or load_selectors()
     root = parse_html(html)
-    text = root.text()
-    by_label = _from_testids(root)
-    by_text = _from_text(text)
-    out = {k: _first(by_label.get(k), by_text.get(k)) for k in {**by_text, **by_label}}
+    by_css, raw = _from_css(root, cfg["product"]["fields"])
+    by_text = _from_text(root.text(), cfg["product"]["text_patterns"])
+    keys = list(dict.fromkeys([*by_css, *by_text]))
+    out = {k: _first(by_css.get(k), by_text.get(k)) for k in keys}
+    methods = {k: "css" if by_css.get(k) is not None else ("text" if by_text.get(k) is not None else None)
+               for k in cfg["product"]["fields"]}
     exact = out.pop("rating_count_exact", None)
     if exact is not None:  # exact count from the review summary beats the rounded "(45rb rating)"
         out["rating_count"] = exact
+    sold_raw = raw.get("sold_total")
+    out["sold_text"] = sold_raw.replace("Terjual", "").strip() if sold_raw else by_text.get("sold_text")
     if out.get("price") and out.get("original_price") and out.get("discount_pct") is None:
         out["discount_pct"] = round(100 * (1 - out["price"] / out["original_price"]))
     out["in_stock"] = None if out.get("stock") is None else out["stock"] > 0
-    used_label = by_label.get("price") is not None
-    out["parse_method"] = "testid" if used_label else ("text" if by_text.get("price") else "none")
+    out["parse_method"] = {"css": "testid", "text": "text"}.get(methods.get("price"), "none")
+    out["field_methods"] = methods
     return out
 
 
-def _from_testids(root: Node) -> dict[str, Any]:
-    t = root.testid_text
-    stock_node = root.by_testid("stock-label")
-    stock_text = None
-    if stock_node is not None:
-        bold = stock_node.find(lambda n: n.tag == "b")
-        stock_text = bold.text() if bold else stock_node.text()
-    sold_text = t("lblPDPDetailProductSoldCounter")
-    return {
-        "product_name": t("lblPDPDetailProductName"),
-        "price": parse_price(t("lblPDPDetailProductPrice")),
-        "original_price": parse_price(t("lblPDPDetailOriginalPrice")),
-        "discount_pct": parse_percent(t("lblPDPDetailDiscountPercentage")),
-        "sold_text": sold_text.replace("Terjual", "").strip() if sold_text else None,
-        "sold_total": parse_count(sold_text),
-        "rating": parse_rating(t("lblPDPDetailProductRatingNumber")),
-        "rating_count": parse_count(t("lblPDPDetailProductRatingCounter")),
-        "stock": parse_count(stock_text),
-        "shop_name": t("llbPDPFooterShopName"),
-    }
+def _from_css(root: Node, fields: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """Each field from the first CSS selector that finds an element. Also returns the raw texts."""
+    values: dict[str, Any] = {}
+    raw: dict[str, str] = {}
+    for name, spec in fields.items():
+        node, _ = first_match(root, spec["css"])
+        if node is None:
+            values[name] = None
+            continue
+        raw[name] = node.text()
+        values[name] = _PARSERS[spec["parse"]](raw[name])
+    return values, raw
 
 
-def _from_text(text: str) -> dict[str, Any]:
+def _from_text(text: str, patterns: dict[str, str]) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    prices = [parse_price(m) for m in re.findall(r"Rp\s?[\d.]{4,}", text)]
-    prices = [p for p in prices if p and 1_000 <= p <= 50_000_000]
-    if m := _ORIG_LABEL_RE.search(text):
+    prices = [parse_price(m) for m in re.findall(patterns["price"], text)]
+    prices = [p for p in prices if p and PRICE_FLOOR <= p <= PRICE_CEILING]
+    if m := re.search(patterns["original_price"], text, re.I):
         out["original_price"] = parse_price(m.group(1))
         prices = [p for p in prices if p != out["original_price"]]
     if prices:
         out["price"] = prices[0]
-    if m := _SOLD_LABEL_RE.search(text):
+    if m := re.search(patterns["sold_total"], text, re.I):
         out["sold_text"] = m.group(1).strip()
         out["sold_total"] = parse_count(m.group(1))
-    if m := _RATING_LABEL_RE.search(text):
+    if m := re.search(patterns["rating"], text, re.I):
         out["rating"] = parse_rating(m.group(1) or m.group(2))
-    if m := _RATING_COUNT_RE.search(text):
+    if m := re.search(patterns["rating_count"], text, re.I):
         out["rating_count"] = parse_count(m.group(1))
-    if m := _SUMMARY_RE.search(text):
+    if m := re.search(patterns["review_summary"], text, re.I):
         out["rating_count_exact"] = parse_count(m.group(1))
         out["review_count"] = parse_count(m.group(2))
     return out

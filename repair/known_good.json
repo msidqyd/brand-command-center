@@ -1,0 +1,80 @@
+{
+  "_comment": "Known-good product pages (Milestone 0 fixtures, values checked by hand against screenshots; see tests/fixtures/expected_products.csv). A selector fix is accepted only if all 5 still parse to exactly these values.",
+  "pages": [
+    {
+      "file": "tests/fixtures/product_01.html",
+      "expected": {
+        "product_name": "Somethinc Calm Down! Skinpair Barrier Serum 20ml",
+        "shop_name": "Watsons Indonesia Official Store",
+        "price": 90312,
+        "original_price": 142000,
+        "discount_pct": 36,
+        "sold_total": 70,
+        "rating": 5.0,
+        "rating_count": 7,
+        "review_count": 1,
+        "stock": 12
+      }
+    },
+    {
+      "file": "tests/fixtures/product_03.html",
+      "expected": {
+        "product_name": "Avoskin Best Seller Serum (30 ml) - Your Skin Bae Serum untuk Kulit Cerah - Lactic & Vitamin C - LACTIC ACID",
+        "shop_name": "Avoskin",
+        "price": 83000,
+        "original_price": 171500,
+        "discount_pct": 52,
+        "sold_total": 10000,
+        "rating": 4.9,
+        "rating_count": 835,
+        "review_count": 255,
+        "stock": 3088
+      }
+    },
+    {
+      "file": "tests/fixtures/product_05.html",
+      "expected": {
+        "product_name": "[BEST SELLER] Azarine with Nailoong All sunscreen Series Sunscreen Bruntusan Berminyak Facial - [GEL] HYDRASOOTHE - KULIT BERMINYAK",
+        "shop_name": "azarinecosmetic",
+        "price": 37953,
+        "original_price": 85000,
+        "discount_pct": 55,
+        "sold_total": 100000,
+        "rating": 4.9,
+        "rating_count": 45079,
+        "review_count": 3929,
+        "stock": 11600
+      }
+    },
+    {
+      "file": "tests/fixtures/product_07.html",
+      "expected": {
+        "product_name": "2in1 The Originote - Moisturizer 50ml + Serum melembutkan dan mencerahkan wajah with ceramide hyaluronic acid - Hyalu Aqua Moist + Acne B5 Serum",
+        "shop_name": "The Originote",
+        "price": 55000,
+        "original_price": 136000,
+        "discount_pct": 60,
+        "sold_total": 500000,
+        "rating": 4.9,
+        "rating_count": 96926,
+        "review_count": 925,
+        "stock": 20800
+      }
+    },
+    {
+      "file": "tests/fixtures/product_09.html",
+      "expected": {
+        "product_name": "[Raisa Marie's Pick] NPURE Physical Sunscreen Noni Beat The Sun SPF 50+ PA ++++ 35 ml / Mineral Sunscreen / No whitecast / Tekstur Ringan / Sensitive / Aman untuk Bayi 6 Bulan / Mild on Eyes / Hypoallergenic / Dermatologically / Aman Bumil Busui / HALAL - Physical Sunscreen X 2",
+        "shop_name": "npureofficial",
+        "price": 115000,
+        "original_price": 230000,
+        "discount_pct": 50,
+        "sold_total": 10000,
+        "rating": 4.9,
+        "rating_count": 2647,
+        "review_count": 905,
+        "stock": 4893
+      }
+    }
+  ]
+}
