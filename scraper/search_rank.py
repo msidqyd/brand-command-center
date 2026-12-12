@@ -8,6 +8,7 @@ Why the parser reads text instead of CSS classes: the result cards' class names 
 scrambled strings (e.g. "gG1uA844gIiB2+C3QWiaKA==") that change with each site release.
 The order of the text pieces inside a card is stable:
     [discount %] title  price  [original price]  [badges…]  rating  "N terjual"  shop  city
+The results area, the card selector and the text patterns live in config/selectors.yaml (search).
 
 Run:  python -m scraper.search_rank   (writes data/bronze/<date>/raw_search_results.jsonl)
 """
@@ -23,18 +24,20 @@ from urllib.parse import quote_plus, urlsplit
 
 from scraper.common import (PLATFORM, BlockedError, BrowserSession, bronze_path, load_targets,
                             setup_logging, today_wib, utc_now, write_jsonl)
+from scraper.css import first_match, select
 from scraper.html_tree import Node, parse_html
 from scraper.numbers import parse_count, parse_percent, parse_price, parse_rating
+from scraper.selectors import load_selectors
 
 log = logging.getLogger(__name__)
 PARSER_VERSION = "search-v1"
 SEARCH_URL = "https://www.tokopedia.com/search?st=product&q={q}"
 SEARCH_SCROLL_PX = 3000          # one longer scroll so ~30-60 cards render
 
-_PCT_RE = re.compile(r"^\d{1,3}%$")
-_PRICE_RE = re.compile(r"^Rp\s?[\d.]+$")
-_RATING_RE = re.compile(r"^[0-5][.,]\d$")
-_SOLD_RE = re.compile(r"terjual", re.I)
+
+
+def _patterns(cfg: dict[str, Any]) -> dict[str, re.Pattern]:
+    return {k: re.compile(v, re.I) for k, v in cfg["search"]["text_patterns"].items()}
 
 
 def _leaf_texts(node: Node) -> list[str]:
@@ -54,7 +57,9 @@ def _leaf_texts(node: Node) -> list[str]:
     return out
 
 
-def parse_card(card: Node) -> dict[str, Any]:
+def parse_card(card: Node, selectors: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    pat = _patterns(selectors or load_selectors())
+    _PCT_RE, _PRICE_RE, _RATING_RE, _SOLD_RE = pat["percent"], pat["price"], pat["rating"], pat["sold"]
     texts = _leaf_texts(card)
     href = card.attrs.get("href", "")
     prices = [parse_price(t) for t in texts if _PRICE_RE.match(t)]
@@ -81,13 +86,13 @@ def parse_card(card: Node) -> dict[str, Any]:
     }
 
 
-def parse_search(html: str) -> list[dict[str, Any]]:
+def parse_search(html: str, selectors: Optional[dict[str, Any]] = None) -> list[dict[str, Any]]:
     """All product cards on a results page, in display order (position starts at 1)."""
+    cfg = selectors or load_selectors()
     root = parse_html(html)
-    area = root.by_testid("divSRPContentProducts") or root
-    cards = area.find_all(lambda n: n.tag == "a" and "tokopedia.com/" in n.attrs.get("href", "")
-                          and "/search" not in n.attrs.get("href", ""))
-    results = [parse_card(c) for c in cards]
+    area, _ = first_match(root, cfg["search"]["results_area"])
+    cards = select(area or root, cfg["search"]["card"])
+    results = [parse_card(c, cfg) for c in cards]
     results = [r for r in results if r["title"] and r["price"]]
     for pos, r in enumerate(results, start=1):
         r["position"] = pos

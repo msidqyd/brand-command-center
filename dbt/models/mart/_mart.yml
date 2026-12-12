@@ -1,0 +1,46 @@
+version: 2
+
+# Mart tables are what Looker Studio reads. Rule: competitor labels and product aliases only.
+# tests/assert_mart_has_no_brand_names.sql checks every mart row for real brand names.
+models:
+  - name: price_watch
+    description: Competitor price per product per day with day-over-day change and promo flags.
+    columns:
+      - name: price_watch_id
+        tests: [unique, not_null]
+      - name: price
+        tests: [not_null, positive]
+      - name: competitor_label
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Competitor A, Competitor B, Competitor C, Competitor D, Competitor E]
+      - name: promo_flag
+        description: True when a crossed-out "before discount" price is shown.
+        tests: [not_null]
+      - name: new_promo_flag
+        description: Promo today but not at the previous scrape.
+
+  - name: sales_momentum
+    description: Estimated units sold from changes in the rounded "Terjual" counter (est_*).
+    columns:
+      - name: sales_momentum_id
+        tests: [unique, not_null]
+      - name: est_units_7d
+        description: sold_total minus the sold_total 7-10 days earlier (never below 0).
+      - name: est_units_1d
+        description: sold_total minus the previous scrape's sold_total (never below 0).
+
+  - name: brand_share_est
+    description: Estimated unit share and search share per brand per day (A-E + DemoSkin).
+    columns:
+      - name: brand_share_id
+        tests: [unique, not_null]
+      - name: brand_label
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Competitor A, Competitor B, Competitor C, Competitor D, Competitor E, DemoSkin]
+

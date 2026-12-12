@@ -1,0 +1,29 @@
+# dbt Core project for Brand Command Center (Milestone 2).
+# bronze (loaded by Python) -> silver (cleaned, one row per thing) -> mart (what dashboards read).
+# Every model is a plain table, rebuilt in full each day: no MERGE/DELETE, so it works in the
+# BigQuery sandbox (no billing). The data is small (MBs), so full rebuilds cost nothing.
+name: brand_command_center
+version: "1.0.0"
+config-version: 2
+profile: brand_command_center
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "logs"]
+
+vars:
+  # Lower-case words that identify a real competitor brand. Must match brand_keywords in
+  # config/targets.yaml (a pytest checks this). The test assert_mart_has_no_brand_names fails
+  # if any of them appears in a mart table: public outputs show only "Competitor A-E".
+  brand_keywords: [somethinc, avoskin, azarine, originote, npure]
+  competitor_labels: [Competitor A, Competitor B, Competitor C, Competitor D, Competitor E]
+  own_brand: DemoSkin
+
+models:
+  brand_command_center:
+    +materialized: table
+    silver:
+      +schema: silver        # BigQuery dataset `silver` (see macros/generate_schema_name.sql)
+    mart:
+      +schema: mart          # BigQuery dataset `mart`: the only one Looker Studio reads

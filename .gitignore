@@ -6,3 +6,6 @@ spike/output/
 data/
 *.json.key
 *service-account*.json
+dbt/target/
+dbt/logs/
+dbt/.user.yml

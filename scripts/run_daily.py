@@ -1,6 +1,9 @@
 """The whole daily run in one command: scrape -> reviews -> own sales -> run summary -> load.
 
-    python scripts/run_daily.py              # what Task Scheduler runs at 01:00 WIB
+Since Milestone 2 the scheduled run goes through Dagster (orchestration/), which calls the
+step functions below and then runs dbt. This script stays as a plain fallback without dbt.
+
+    python scripts/run_daily.py              # scrape + load, no dbt
     python scripts/run_daily.py --no-load    # everything except BigQuery (for testing)
 
 Why this runs on the home PC and not on GitHub: see README "Why scraping runs locally".
@@ -83,12 +86,10 @@ def _step(name: str, failed: list[str], fn, *args) -> Any:
         return None
 
 
-def run(scrape_date: date, load: bool = True) -> int:
-    started, t0 = utc_now(), time.monotonic()
-    run_id = f"{started:%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:6]}"
-    cfg = load_targets()
-    failed: list[str] = []
-
+# The steps below are shared with the Dagster job (orchestration/assets/ingest.py), so the
+# CLI run and the Dagster run do exactly the same work. Each writes one bronze file of the day.
+def scrape_pages(cfg: dict[str, Any], scrape_date: date, failed: list[str]) -> None:
+    """Product pages + search pages with ONE browser window. Failed step names go into `failed`."""
     def scrape() -> None:
         with BrowserSession() as session:
             prod = _step("products", failed, scrape_products, cfg, scrape_date, session)
@@ -98,16 +99,38 @@ def run(scrape_date: date, load: bool = True) -> int:
 
     _step("browser", failed, scrape)
 
-    def reviews() -> None:
-        snaps = [s for s in read_jsonl(bronze_path("raw_product_snapshots", scrape_date)) if s["status"] == "ok"]
-        write_jsonl([r for s in snaps for r in review_rows(s, scrape_date)], bronze_path("raw_reviews", scrape_date))
 
-    _step("reviews", failed, reviews)
-    _step("own_sales", failed, lambda: write_jsonl(orders_for_day(scrape_date), bronze_path("raw_own_sales", scrape_date)))
+def write_reviews(scrape_date: date) -> int:
+    """Reviews come from the product pages saved today (no extra page loads)."""
+    snaps = [s for s in read_jsonl(bronze_path("raw_product_snapshots", scrape_date)) if s["status"] == "ok"]
+    return write_jsonl([r for s in snaps for r in review_rows(s, scrape_date)], bronze_path("raw_reviews", scrape_date))
 
+
+def write_own_sales(scrape_date: date) -> int:
+    return write_jsonl(orders_for_day(scrape_date), bronze_path("raw_own_sales", scrape_date))
+
+
+def new_run_id(started: datetime, suffix: Optional[str] = None) -> str:
+    return f"{started:%Y%m%dT%H%M%SZ}-{(suffix or uuid.uuid4().hex)[:6]}"
+
+
+def write_summary(scrape_date: date, run_id: str, started: datetime, failed: list[str]) -> dict[str, Any]:
     summary = summarize_run(scrape_date, run_id, started, utc_now(), failed)
     write_jsonl([summary], bronze_path("pipeline_runs", scrape_date))
     log.info("run summary: %s", {k: v for k, v in summary.items() if k not in ("run_started_at", "run_finished_at")})
+    return summary
+
+
+def run(scrape_date: date, load: bool = True) -> int:
+    started, t0 = utc_now(), time.monotonic()
+    run_id = new_run_id(started)
+    cfg = load_targets()
+    failed: list[str] = []
+
+    scrape_pages(cfg, scrape_date, failed)
+    _step("reviews", failed, write_reviews, scrape_date)
+    _step("own_sales", failed, write_own_sales, scrape_date)
+    summary = write_summary(scrape_date, run_id, started, failed)
 
     if load:
         if _step("load", failed, bq_load.main, ["--date", scrape_date.isoformat()]) not in (0, None):

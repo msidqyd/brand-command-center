@@ -4,3 +4,9 @@ python-dotenv
 pandas
 google-cloud-bigquery
 pytest
+# Milestone 2: orchestration + transformations (Python 3.11)
+dagster>=1.11
+dagster-webserver>=1.11
+dagster-dbt>=0.27
+dbt-core>=1.10,<2
+dbt-bigquery>=1.10,<2
