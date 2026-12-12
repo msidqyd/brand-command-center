@@ -103,6 +103,16 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
 - Small functions, type hints, logging (no print) in pipeline code.
 
 ## Decisions and status
+- 2026-12-12 — **Portfolio polish (branch `portfolio-polish`, no new features).**
+  - Real brands and URLs moved to git-ignored `config/targets.local.yaml` (+ `spike/urls.txt` untracked);
+    tracked `config/targets.example.yaml` uses Competitor A–E. Tests use `tests/fixtures/targets.test.yaml`
+    (invented brand "Glowra") via `BCC_TARGETS_FILE`. dbt gets the real `brand_keywords` at run time
+    (`dbt build --vars`, `orchestration/dbt.py`); `dbt_project.yml` has placeholders.
+  - Still contain real names (needed to run, user decides): `tests/fixtures/*.html`, the bronze JSONL
+    fixture, `repair/known_good.json`, `tests/test_search_rank.py`, one key in `tests/test_repair.py`.
+    Git history (repo is public) still has the names; not rewritten.
+  - README is client-facing; setup → `docs/SETUP.md`, milestone notes → `docs/BUILD_LOG.md`,
+    `docs/dashboard_design.md` in English. 168 tests pass; `run.py --no-scrape --date 2026-12-12` ok (dbt 57/57).
 - 2026-12-12 — **Milestone 4 built: selectors in `config/selectors.yaml`, `quality/validate.py`,
   `repair/` (classify, ai_client, repair, approve), `run.py`. User confirmed the approval email
   arrived (12 Dec): Milestone 4 done. User approved the fix 14:42 WIB (`python -m repair.approve`);
