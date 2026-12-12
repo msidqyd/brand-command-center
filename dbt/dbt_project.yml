@@ -13,10 +13,11 @@ test-paths: ["tests"]
 clean-targets: ["target", "logs"]
 
 vars:
-  # Lower-case words that identify a real competitor brand. Must match brand_keywords in
-  # config/targets.yaml (a pytest checks this). The test assert_mart_has_no_brand_names fails
-  # if any of them appears in a mart table: public outputs show only "Competitor A-E".
-  brand_keywords: [somethinc, avoskin, azarine, originote, npure]
+  # Lower-case words that identify a real competitor brand. The test assert_mart_has_no_brand_names
+  # fails if any of them appears in a mart table: public outputs show only "Competitor A-E".
+  # Placeholders only: the daily run passes the real words from the git-ignored
+  # config/targets.local.yaml (`dbt build --vars ...`, see orchestration/dbt.py).
+  brand_keywords: [brand-a-keyword, brand-b-keyword, brand-c-keyword, brand-d-keyword, brand-e-keyword]
   competitor_labels: [Competitor A, Competitor B, Competitor C, Competitor D, Competitor E]
   own_brand: DemoSkin
 
