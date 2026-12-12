@@ -1,67 +1,67 @@
-# Desain dashboard: Brand Command Center (Looker Studio)
+# Dashboard design: Brand Command Center (Looker Studio)
 
-Pertanyaan yang dijawab: **"Apa yang berubah di kompetitor, dan apakah saya perlu bertindak?"**
+Question it answers: **"What changed at the competitors, and do I need to act?"**
 
-Aturan: hanya dataset `mart`, hanya label `Competitor A-E`, angka perkiraan diberi tulisan "(est.)".
+Rules: `mart` dataset only, `Competitor A-E` labels only, estimated numbers marked "(est.)".
 
-## Gaya
-- Kanvas 1200 x 900, latar putih, satu warna aksen (biru tua).
-- Warna tetap per brand di semua halaman (Resource > Manage dimension value colors):
-  A biru, B oranye, C hijau, D ungu, E abu kebiruan, DemoSkin merah.
-- Setiap halaman: judul, satu kalimat penjelasan, filter di kanan atas (rentang tanggal, competitor).
-- Footer: "Data publik Tokopedia, diperbarui harian. Nama brand disamarkan."
+## Style
+- Canvas 1200 x 900, white background, one accent colour (dark blue).
+- One fixed colour per brand on every page (Resource > Manage dimension value colors):
+  A blue, B orange, C green, D purple, E blue-grey, DemoSkin red.
+- Every page: title, one sentence of explanation, filters top right (date range, competitor).
+- Footer: "Public Tokopedia data, updated daily. Brand names are masked."
 
-## Halaman 1: Ringkasan
+## Page 1: Summary
 
-    [ Judul ]                                   [ Tanggal ] [ Competitor ]
-    [ Produk dipantau ] [ Sedang promo ] [ Harga turun >=10% ] [ Data terakhir ]
-    [ Tabel: perubahan harga terbaru, diurutkan dari penurunan terbesar        ]
-    [ Bar: share pencarian per brand (est.) ] [ Daftar: 5 alert terakhir        ]
+    [ Title ]                                   [ Date ] [ Competitor ]
+    [ Products tracked ] [ On promo ] [ Price drop >=10% ] [ Latest data ]
+    [ Table: latest price changes, sorted from the biggest drop             ]
+    [ Bar: search share per brand (est.) ] [ List: last 5 alerts            ]
 
-| Elemen | Sumber | Field |
+| Element | Source | Field |
 |---|---|---|
-| 4 scorecard | `latest_price` | COUNT(product_id), SUM(is_promo), SUM(is_big_drop), MAX(scrape_date) |
-| Tabel perubahan | `latest_price` | product_alias, prev_price, price, price_change_pct, discount_pct |
-| Bar share | `latest_share` | brand_label, est_search_share_pct |
-| 5 alert | `alerts_wib` | sent_wib, message |
+| 4 scorecards | `latest_price` | COUNT(product_id), SUM(is_promo), SUM(is_big_drop), MAX(scrape_date) |
+| Change table | `latest_price` | product_alias, prev_price, price, price_change_pct, discount_pct |
+| Share bar | `latest_share` | brand_label, est_search_share_pct |
+| 5 alerts | `alerts_wib` | sent_wib, message |
 
-Pada tabel: conditional formatting, hijau jika price_change_pct < 0, merah jika > 0.
+In the table: conditional formatting, green if price_change_pct < 0, red if > 0.
 
-## Halaman 2: Harga & promo
+## Page 2: Price & promo
 
-    [ Judul ]                          [ Tanggal ] [ Competitor ] [ Produk ]
-    [ Garis: harga per produk dari waktu ke waktu                            ]
-    [ Bar: diskon sekarang per produk ]  [ Heatmap: produk x tanggal, diskon ]
+    [ Title ]                          [ Date ] [ Competitor ] [ Product ]
+    [ Line: price per product over time                                    ]
+    [ Bar: current discount per product ]  [ Heatmap: product x date, discount ]
 
-Sumber: `mart.price_watch` (garis dan heatmap), `latest_price` (bar).
-Garis: dimensi scrape_date, breakdown product_alias, metrik AVG(price).
+Source: `mart.price_watch` (line and heatmap), `latest_price` (bar).
+Line: dimension scrape_date, breakdown product_alias, metric AVG(price).
 
-## Halaman 3: Pencarian & penjualan
+## Page 3: Search & sales
 
-    [ Judul ]                                        [ Tanggal ] [ Brand ]
-    [ Area 100%: share pencarian per brand per hari (est.)                   ]
-    [ Garis: unit 7 hari per brand (est.) ]  [ Scorecard: unit DemoSkin      ]
+    [ Title ]                                        [ Date ] [ Brand ]
+    [ 100% area: search share per brand per day (est.)                     ]
+    [ Line: 7-day units per brand (est.) ]  [ Scorecard: DemoSkin units    ]
 
-Sumber: `mart.brand_share_est`. Tulis di halaman: "Unit kompetitor adalah perkiraan dari angka
-Terjual yang dibulatkan, sering 0."
+Source: `mart.brand_share_est`. Write on the page: "Competitor units are estimates from the
+rounded Sold counter, often 0."
 
-Tambahan yang disarankan: grafik **posisi per kata kunci** (garis, sumbu Y dibalik). Datanya masih
-di `silver`, jadi perlu satu model dbt baru, `mart.search_position`.
+Suggested addition: a **position per keyword** chart (line, Y axis reversed). The data is still
+in `silver`, so it needs one new dbt model, `mart.search_position`.
 
-## Halaman 4: Ulasan & riwayat alert
+## Page 4: Reviews & alert history
 
-    [ Judul ]                                              [ Competitor ]
-    [ Bar bertumpuk: tema pujian vs keluhan per competitor                   ]
-    [ Tabel tema: tema, jenis, jumlah sebutan, jumlah ulasan dianalisis      ]
-    [ Tabel alert: waktu (WIB), jenis, pesan                                 ]
+    [ Title ]                                              [ Competitor ]
+    [ Stacked bar: praise vs complaint themes per competitor                ]
+    [ Theme table: theme, type, mentions, reviews analysed                 ]
+    [ Alert table: time (WIB), type, message                               ]
 
-Sumber: `latest_themes`, `alerts_wib`. Tulis di halaman: "Tema dibuat AI dari 3-20 ulasan per
-competitor; anggap sebagai petunjuk."
+Source: `latest_themes`, `alerts_wib`. Write on the page: "Themes are made by AI from 3-20 reviews
+per competitor; treat them as hints."
 
 ## Data source (Custom Query)
-Di Looker Studio: Add data > BigQuery > Custom Query > project `citric-bee-460614-c9`.
-`mart.price_watch` dan `mart.brand_share_est` ditambahkan langsung sebagai tabel.
-Sisanya pakai query berikut; beri nama sesuai judulnya.
+In Looker Studio: Add data > BigQuery > Custom Query > project `citric-bee-460614-c9`.
+`mart.price_watch` and `mart.brand_share_est` are added directly as tables.
+The rest use the queries below; name each one after its heading.
 
 ### latest_price
 ```sql
@@ -94,9 +94,9 @@ from `citric-bee-460614-c9.mart.alerts`
 where sent_at is not null and alert_type != 'weekly_summary'
 ```
 
-## Catatan Looker Studio
-- `price_change_pct`, `discount_pct`, dan `est_*_pct` sudah dalam persen (misalnya -16.7).
-  Biarkan sebagai Number, jangan diubah ke tipe Percent.
-- Riwayat baru beberapa hari. Grafik garis akan bagus setelah 2-4 minggu.
-- Sebelum link dibagikan: Share > "Anyone with the link can view", dan cek bahwa kredensial
-  data source adalah "Owner's credentials" supaya pengunjung bisa melihat angkanya.
+## Looker Studio notes
+- `price_change_pct`, `discount_pct` and `est_*_pct` are already percentages (for example -16.7).
+  Leave them as Number; do not change them to the Percent type.
+- The history is only a few days long so far. Line charts will look good after 2-4 weeks.
+- Before sharing the link: Share > "Anyone with the link can view", and check that the data
+  source credentials are "Owner's credentials" so visitors can see the numbers.

@@ -13,11 +13,17 @@ def _dbt_vars():
     return yaml.safe_load((DBT / "dbt_project.yml").read_text(encoding="utf-8"))["vars"]
 
 
-def test_brand_keywords_match_targets():
-    # the "no brand names in mart" test uses this list; it must cover every tracked brand
+def test_dbt_build_gets_brand_keywords_from_targets():
+    # the "no brand names in mart" test gets the real words at run time, not from the repo
+    from orchestration.dbt import dbt_vars
     cfg = load_targets()
     expected = sorted(k for c in cfg["competitors"] for k in c["brand_keywords"])
-    assert sorted(_dbt_vars()["brand_keywords"]) == expected
+    assert dbt_vars()["brand_keywords"] == expected
+
+
+def test_dbt_project_has_placeholder_keywords_only():
+    words = _dbt_vars()["brand_keywords"]
+    assert len(words) == 5 and all(w.startswith("brand-") for w in words)
 
 
 def test_competitor_labels_match_targets():

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import random
 import re
 import time
@@ -25,7 +26,10 @@ log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data" / "bronze"           # local copy of what gets loaded to BigQuery (git-ignored)
-TARGETS_FILE = ROOT / "config" / "targets.yaml"
+# Real brands and URLs live in a git-ignored local file; the repo only has the example (labels A–E).
+TARGETS_FILE = ROOT / "config" / "targets.local.yaml"
+TARGETS_EXAMPLE = ROOT / "config" / "targets.example.yaml"
+TARGETS_ENV = "BCC_TARGETS_FILE"              # optional override (the tests point it at a test copy)
 PLATFORM = "tokopedia"
 WIB = timezone(timedelta(hours=7))            # Asia/Jakarta, no daylight saving
 
@@ -53,7 +57,18 @@ def today_wib() -> date:
 
 
 # ---------------------------------------------------------------- config
-def load_targets(path: Path = TARGETS_FILE) -> dict[str, Any]:
+def targets_path() -> Path:
+    """Which targets file to read: $BCC_TARGETS_FILE if set, else config/targets.local.yaml."""
+    return Path(os.environ.get(TARGETS_ENV) or TARGETS_FILE)
+
+
+def load_targets(path: Optional[Path] = None) -> dict[str, Any]:
+    path = path or targets_path()
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} not found. Copy {TARGETS_EXAMPLE.relative_to(ROOT)} to "
+            f"config/targets.local.yaml and put the real brands and product URLs in it "
+            f"(that file is git-ignored).")
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
     products = cfg.get("products", [])
     terms = cfg.get("search_terms", [])

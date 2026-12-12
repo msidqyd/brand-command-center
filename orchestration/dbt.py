@@ -6,6 +6,7 @@ graph connects: bronze/raw_product_snapshots -> silver/product_daily -> mart/pri
 dbt tests show up as asset checks on the models they test.
 """
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -13,6 +14,8 @@ from typing import Any, Mapping, Optional
 
 from dagster import AssetExecutionContext, AssetKey, MaterializeResult, asset
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
+
+from scraper.common import load_targets
 
 DBT_DIR = Path(__file__).resolve().parent.parent / "dbt"
 # dbt.exe sits next to python.exe in the venv. Task Scheduler does not "activate" the venv,
@@ -30,6 +33,15 @@ if os.environ.get("BCC_DBT_PARSE") == "1" or not dbt_project.manifest_path.exist
     dbt_project.preparer.prepare(dbt_project)
 else:
     dbt_project.prepare_if_dev()
+
+
+def dbt_vars() -> dict[str, list[str]]:
+    """Real brand words for the dbt test assert_mart_has_no_brand_names.
+
+    They come from the git-ignored config/targets.local.yaml at run time, so the repo only holds
+    placeholders (dbt_project.yml) and the test still checks the real names in BigQuery.
+    """
+    return {"brand_keywords": sorted(k for c in load_targets()["competitors"] for k in c["brand_keywords"])}
 
 
 def layer_of(props: Mapping[str, Any]) -> Optional[str]:
@@ -55,7 +67,7 @@ class LayeredTranslator(DagsterDbtTranslator):
             dagster_dbt_translator=LayeredTranslator())
 def dbt_models(context: AssetExecutionContext, dbt: DbtCliResource):
     """`dbt build` = build every model and run its tests, in dependency order."""
-    yield from dbt.cli(["build"], context=context).stream()
+    yield from dbt.cli(["build", "--vars", json.dumps(dbt_vars())], context=context).stream()
 
 
 # The bronze tables `dbt source freshness` checks. It must run AFTER today's rows are loaded,
