@@ -106,7 +106,7 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
 - 2026-12-12 — **Milestone 4 built: selectors in `config/selectors.yaml`, `quality/validate.py`,
   `repair/` (classify, ai_client, repair, approve), `run.py`. User confirmed the approval email
   arrived (12 Dec): Milestone 4 done. User approved the fix 14:42 WIB (`python -m repair.approve`);
-  163 tests pass. Left: commit.**
+  163 tests pass. Committed and merged to main 12 Dec (PR #1).**
   - Selectors are CSS (own small engine `scraper/css.py`, standard library) plus the spike's text
     patterns as fallback. A CSS miss rescued by the fallback counts as "layout changed" → repair.
   - `run.py` runs the SAME Dagster job `daily_run` in-process (no second pipeline); validate + repair
@@ -119,13 +119,13 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
   - Demo, 12 Dec, saved pages only (`python run.py --no-scrape --date 2026-12-12`): price selector
     broken on purpose → Gemini (1 call, 29.6k tokens) fixed it → checks passed → day re-loaded (identical
     values) → `dbt build` 57/57 → approval email arrived (Gmail, 14:29 WIB). After approval, price
-    keeps the demo's broken `lblPDPProductPriceNew` as a harmless 2nd fallback (may be deleted). Not committed.
+    keeps the demo's broken `lblPDPProductPriceNew` as a harmless 2nd fallback (may be deleted).
 - 2026-12-12 — No data for 2026-12-11: the laptop was shut down (not asleep) from 10 Dec 22:54 to
   12 Dec 03:46, and Task Scheduler cannot wake a shut-down PC. Use Sleep overnight, on AC power.
   The catch-up run at 03:50 loaded everything but was marked failed: `dbt source freshness` ran
   inside `dbt_models`, before `bronze/pipeline_runs` was loaded (no dbt model reads it), so it
   measured the 10 Dec run. Fixed: freshness is now its own asset `checks/source_freshness` that
-  depends on the bronze loads (test `test_freshness_waits_for_todays_bronze_load`). Not committed.
+  depends on the bronze loads (test `test_freshness_waits_for_todays_bronze_load`).
   Data Studio report: English, 2 pages, owner credentials, link shared publicly by the user.
 - 2026-12-10 — **Milestone 3 built: `alerts/`, `ai/review_themes.py`, weekly script, README diagram.**
   - `mart.alerts` and `mart.review_themes` are written by Python, not dbt. Master history is local
@@ -139,7 +139,7 @@ pipeline problem (no fresh data in 26 h or <80% of pages scraped). Weekly: Monda
     price-drop alert arrives by email. Milestone 4 approval messages go the same way.
   - 2026-12-10: first real send by Gmail (10 alerts, incl. a -16.7% price drop) and first Gemini run
     (5 calls, 0 failed) worked. **User confirmed the email arrived: Milestone 3 done.**
-    Weekly task "BrandCommandCenter Weekly" registered (first run 2026-12-14 08:00); nothing committed.
+    Weekly task "BrandCommandCenter Weekly" registered (first run 2026-12-14 08:00).
 - 2026-12-09 — **Milestone 2 built: dbt Core (`dbt/`) + Dagster open source (`orchestration/`).**
   - Dagster job `daily_run`: scrape (one shared headed browser) → local JSONL → bronze load → `dbt build`
     → `dbt source freshness`. Runs in one process. No Dagster+ / cloud, no Dagster daemon or schedule.
