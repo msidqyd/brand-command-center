@@ -9,3 +9,6 @@ data/
 dbt/target/
 dbt/logs/
 dbt/.user.yml
+# Real competitor brands and URLs stay on this PC only (public outputs use Competitor A–E)
+config/targets.local.yaml
+spike/urls.txt

@@ -44,7 +44,7 @@ def test_review_id_is_stable_across_days():
 
 
 def test_review_rows(fixture_html):
-    snap = {"product_key": "avoskin-ysb-serum", "competitor_label": "Competitor B",
+    snap = {"product_key": "competitor-b-product-1", "competitor_label": "Competitor B",
             "html": fixture_html("product_03.html")}
     rows = review_rows(snap, D)
     assert len(rows) == 10 and [r["position"] for r in rows] == list(range(1, 11))

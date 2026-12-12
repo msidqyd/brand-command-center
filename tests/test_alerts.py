@@ -112,7 +112,7 @@ def test_bigquery_down_still_reports_the_pipeline():
 
 
 def test_brand_names_never_leave():
-    rows = [dict(FIX["price_watch"][0], product_alias="Somethinc serum")]
+    rows = [dict(FIX["price_watch"][0], product_alias="Glowra serum")]
     assert telegram.merge_new([], rules.price_alerts(rows, NOW)) == []
 
 
@@ -173,9 +173,9 @@ def test_review_themes_public_text_only():
     assert warehouse.queries == [review_themes.REVIEWS_SQL]          # one table, nothing else
     assert "silver.reviews" in review_themes.REVIEWS_SQL and "sales" not in review_themes.REVIEWS_SQL
     sent = "\n".join(prompts).lower()
-    assert "somethinc" not in sent and "@" not in sent and "081234567890" not in sent
+    assert "glowra" not in sent and "@" not in sent and "081234567890" not in sent
     themes = [r["theme"] for r in warehouse.tables["mart.review_themes"]]
-    assert "Packaging leaks in delivery" in themes and not any("Somethinc" in t for t in themes)
+    assert "Packaging leaks in delivery" in themes and not any("Glowra" in t for t in themes)
 
 
 def test_review_themes_skips_unchanged_reviews_and_survives_errors():

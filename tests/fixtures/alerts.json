@@ -25,13 +25,13 @@
     {"brand_label": "DemoSkin", "is_own_brand": true, "est_units_7d": 40, "est_unit_share_pct": 4.0, "est_search_share_pct": null}
   ],
   "reviews": [
-    {"competitor_label": "Competitor A", "stars": 5, "review_text": "Somethinc serumnya enak, WA 081234567890 @seller_x"},
+    {"competitor_label": "Competitor A", "stars": 5, "review_text": "Glowra serumnya enak, WA 081234567890 @seller_x"},
     {"competitor_label": "Competitor A", "stars": 2, "review_text": "Botolnya bocor saat dikirim"},
     {"competitor_label": "Competitor C", "stars": 4, "review_text": "Teksturnya ringan"}
   ],
   "gemini_themes": [
     {"theme": "Packaging leaks in delivery", "sentiment": "complaint", "mentions": 7},
-    {"theme": "Somethinc feels light", "sentiment": "praise", "mentions": 1},
+    {"theme": "Glowra feels light", "sentiment": "praise", "mentions": 1},
     {"theme": "Light texture", "sentiment": "praise", "mentions": 1},
     {"theme": "bad row", "sentiment": "neutral", "mentions": 1}
   ]
